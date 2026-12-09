@@ -100,13 +100,6 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
       }
     });
 
-    // for confirmation disable login if email is not confirmed
-    if (this.options.confirmEmails) {
-      if (!adminforth.config.auth.beforeLoginConfirmation) {
-        adminforth.config.auth.beforeLoginConfirmation = [];
-      }
-    }
-
     const rawOrigins = this.options.expectedOrigin;
     const originList = Array.isArray(rawOrigins) ? rawOrigins : [rawOrigins];
     if (!rawOrigins || originList.length === 0 || originList.some(o => !o)) {
@@ -265,6 +258,10 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         const normalizedEmail = this.normalizeUsername(email);
         if (!this.options.confirmEmails && !password) {
           return { error: await tr('Password is required', 'opensignup'), ok: false };
+        }
+        // otherwise anyone could set a password for an email they don't own; it is set by complete-verified-signup
+        if (this.options.confirmEmails && password) {
+          return { error: await tr('Password is set after email confirmation', 'opensignup'), ok: false };
         }
 
         let resetLink: string;
