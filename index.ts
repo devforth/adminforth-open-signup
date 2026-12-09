@@ -94,6 +94,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         file: this.componentPath('SignupPage.vue'), 
         meta: { 
           sidebarAndHeader: "none",
+          hideFromSearchEngines: true,
           pluginInstanceId: this.pluginInstanceId,
           requestEmailConfirmation: !!this.options.confirmEmails
         }
