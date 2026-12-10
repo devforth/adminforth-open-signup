@@ -228,7 +228,8 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
           return { error: await tr('Password is required', 'opensignup'), ok: false };
         }
         const userRecord = await this.adminforth.resource(this.authResource.resourceId).get(Filters.EQ(this.emailField.name, email));
-        if (!userRecord) {
+        // the email lookup may collate a lookalike spelling to another row, so the stored address must match the token
+        if (!userRecord || String(userRecord[this.emailField.name]).trim().toLowerCase() !== email.trim().toLowerCase()) {
           return { error: await tr('User not found', 'opensignup'), ok: false };
         }
 
