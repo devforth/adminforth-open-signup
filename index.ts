@@ -184,6 +184,10 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
     server.endpoint({
       method: 'GET',
       path: `/plugin/${this.pluginInstanceId}/password-constraints`,
+      agent: {
+        onlyReadsData: true,
+        callsExternalServices: false,
+      },
       noAuth: true,
       handler: async ({tr}) => {
         if (!this.passwordField) {
