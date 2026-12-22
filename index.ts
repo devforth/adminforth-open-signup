@@ -316,6 +316,10 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         
         // first check again if email already exists
         const existingUser = await this.adminforth.resource(this.authResource.resourceId).get(Filters.EQ(this.emailField.name, normalizedEmail));
+        // the email lookup may collate a lookalike spelling to another row, which this signup must not reuse
+        if (existingUser && String(existingUser[this.emailField.name]).trim().toLowerCase() !== normalizedEmail.trim().toLowerCase()) {
+          return { error: await tr(`Email already exists`, 'opensignup'), ok: false };
+        }
         if ((!this.options.confirmEmails && existingUser) || (this.options.confirmEmails && existingUser?.[this.emailConfirmedField.name])) {
           return { error: await tr(`Email already exists`, 'opensignup'), ok: false };
         }
