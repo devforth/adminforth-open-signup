@@ -430,7 +430,9 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         const emailSubject = await tr(`Signup request at {brandName}`, 'opensignup', { brandName });
 
         // send email with AWS SES this.options.providerOptions.AWS_SES
-        this.options.confirmEmails.adapter.sendEmail(this.options.confirmEmails.sendFrom, normalizedEmail, emailText, emailHtml, emailSubject);
+        Promise.resolve()
+          .then(() => this.options.confirmEmails.adapter.sendEmail(this.options.confirmEmails.sendFrom, normalizedEmail, emailText, emailHtml, emailSubject))
+          .catch((error) => console.error('Failed to send signup confirmation email:', error));
 
         return { ok: true };
       }
