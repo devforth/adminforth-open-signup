@@ -26,7 +26,6 @@
   "license": "MIT",
   "description": "Open signup for adminforth",
   "dependencies": {
-    "@aws-sdk/client-ses": "^3.1184.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {

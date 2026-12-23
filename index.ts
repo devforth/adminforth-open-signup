@@ -354,6 +354,9 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
           }
 
           const created = await this.adminforth.resource(this.authResource.resourceId).create(recordToCreate);
+          if (!created.ok) {
+            return { error: created.error, ok: false };
+          }
 
           if (this.options.hooks?.afterUserSave) {
             const hook = this.options.hooks.afterUserSave;
