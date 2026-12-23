@@ -1,6 +1,7 @@
 import AdminForth, { AdminForthPlugin, Filters, suggestIfTypo, AdminForthDataTypes } from "adminforth";
 import type { IAdminForth, IHttpServer, AdminForthComponentDeclaration, AdminForthResourceColumn, AdminForthResource, BeforeLoginConfirmationFunction, HttpExtra } from "adminforth";
 import type { PluginOptions } from './types.js';
+import { randomUUID } from 'crypto';
 import { z } from "zod";
 
 const completeVerifiedSignupBodySchema = z.object({
@@ -330,7 +331,8 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
             ...(this.options.defaultFieldValues || {}),
             ...(this.options.confirmEmails ? { [this.options.confirmEmails.emailConfirmedField]: false } : {}),  
             [this.emailField.name]: normalizedEmail,
-            [this.options.passwordHashField]: password ? await AdminForth.Utils.generatePasswordHash(password) : '',
+            // no password until the email is confirmed; an empty hash is saved as NULL and breaks a NOT NULL column
+            [this.options.passwordHashField]: await AdminForth.Utils.generatePasswordHash(password || randomUUID()),
           };
 
           if (this.options.hooks?.beforeUserSave) {
