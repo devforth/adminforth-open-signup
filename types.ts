@@ -13,7 +13,7 @@ export interface PluginOptions extends PluginsCommonOptions {
    * To work properly, this plugin requires a virtual password field in auth resource,
    * which will define any constraints which determine the password strength (regex, minLength).
    * When user will enter passowrd, it will be validated against this field constraints
-   * If you don't need it in backoffice itself, you can add it and set showIn = []
+   * If you don't need it in backoffice itself, you can add it and set showIn: { all: false }
    */
   passwordField: string;
 

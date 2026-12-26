@@ -362,7 +362,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
             const hook = this.options.hooks.afterUserSave;
             const resp = await hook({ 
               resource: this.authResource,
-              record: created,
+              record: { ...created, ...created.createdRecord },
               adminforth: this.adminforth,
               extra,
             });
@@ -435,6 +435,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         // send email with AWS SES this.options.providerOptions.AWS_SES
         Promise.resolve()
           .then(() => this.options.confirmEmails.adapter.sendEmail(this.options.confirmEmails.sendFrom, normalizedEmail, emailText, emailHtml, emailSubject))
+          .then((result) => { if (result?.error) throw result.error; })
           .catch((error) => console.error('Failed to send signup confirmation email:', error));
 
         return { ok: true };

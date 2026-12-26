@@ -38,7 +38,7 @@
                       <Input type="email" name="email" id="email"
                         tabindex="1"
                         autocomplete="username"
-                        @keydown.enter="passwordInput?.focus()"
+                        @keydown.enter="email && isPasswordNeeded && !password && $event.preventDefault(); passwordInput?.focus()"
                         ref="emailInput"
                         v-model="email"
                         class="w-full"
@@ -56,7 +56,7 @@
                         passwordToggle
                         name="password" id="password"
                         v-model="password"
-                        @keydown.enter="passwordConfirmationInput?.focus()"
+                        @keydown.enter="!passwordConfirmation && $event.preventDefault(); passwordConfirmationInput?.focus()"
                         :placeholder="$t('New password')" 
                         class="w-full"
                         required
@@ -228,6 +228,7 @@ onBeforeMount(() => {
 })
 
 onMounted(async () => {
+  if (localStorage.getItem('isAuthorized') === 'true') return; // sent away in onBeforeMount
   emailInput.value?.focus();
   await coreStore.fetchConfig({ redirectToLoginIfNotLoggedIn: false });
 
