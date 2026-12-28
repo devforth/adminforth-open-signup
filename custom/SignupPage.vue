@@ -1,40 +1,19 @@
 <template>
-  <div class="af-signup-page relative flex items-center justify-center min-h-screen bg-lightHtml dark:bg-darkHtml w-screen h-screen"
-    :style="coreStore.config?.loginBackgroundImage && backgroundPosition === 'over' ? {
-      'background-image': 'url(' + loadFile(coreStore.config?.loginBackgroundImage) + ')',
-      'background-size': 'cover',
-      'background-position': 'center',
-      'background-blend-mode': 'darken'
-    }: {}"
-  >
-    
-    <img v-if="coreStore.config?.loginBackgroundImage && backgroundPosition !== 'over'"
-      :src="loadFile(coreStore.config?.loginBackgroundImage)"
-      class="position-absolute top-0 left-0 h-screen object-cover w-0"
-      :class="{
-        '1/2': 'md:w-1/2',
-        '1/3': 'md:w-1/3',
-        '2/3': 'md:w-2/3',
-        '3/4': 'md:w-3/4',
-        '2/5': 'md:w-2/5',
-        '3/5': 'md:w-3/5',
-      }[backgroundPosition]"
-    />
-
+  <div class="af-login-page af-signup-page relative flex items-center justify-center min-h-screen bg-page w-screen h-screen">
     <!-- Main modal -->
     <div id="authentication-modal" tabindex="-1" 
-      class="af-signup-modal overflow-y-auto flex flex-grow
+      class="af-signup-modal overflow-y-auto flex grow
       overflow-x-hidden z-50 min-w-[350px]  justify-center items-center md:inset-0 h-[calc(100%-1rem)] max-h-full">
         <div class="relative p-4 w-full max-h-full max-w-[400px]">
             <DialogPanel
-              class="af-login-popup max-w-none bg-lightLoginViewBackground dark:bg-darkLoginViewBackground"
+              class="af-login-popup max-w-none bg-surface"
               :title="`${$t('Sign up into')} ${coreStore.config?.brandName}`"
               :error="!requestSent ? validationError || error : null"
-              :classes="{ title: 'text-lightLoginViewTextColor dark:text-darkLoginViewTextColor' }"
+              :classes="{ title: 'text-text' }"
             >
                   <form v-if="!requestSent" class="space-y-4" role="alert" @submit.prevent>
                     <div v-if="!verifyToken" class="relative">
-                      <label for="email" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{$t('Your email address')}}</label>
+                      <label for="email" class="block mb-2 text-sm font-medium text-text">{{$t('Your email address')}}</label>
                       <Input type="email" name="email" id="email"
                         tabindex="1"
                         autocomplete="username"
@@ -47,7 +26,7 @@
                       />
                     </div>
                     <div v-if="isPasswordNeeded" class="relative">
-                      <label for="password" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{$t('Your password')}}</label>
+                      <label for="password" class="block mb-2 text-sm font-medium text-text">{{$t('Your password')}}</label>
                       <Input
                         tabindex="2"
                         autocomplete="new-password"
@@ -64,7 +43,7 @@
                     </div>
 
                     <div v-if="isPasswordNeeded" class="relative">
-                      <label for="password_confirmation" class="block mb-2 text-sm font-medium text-lightLoginViewTextColor dark:text-darkLoginViewTextColor">{{$t('Confirm your password')}}</label>
+                      <label for="password_confirmation" class="block mb-2 text-sm font-medium text-text">{{$t('Confirm your password')}}</label>
                       <Input
                         type="password"
                         passwordToggle
@@ -91,11 +70,11 @@
                     </Button>
                   </form>
 <!-- END of set new password -->
-                  <div v-else class="af-alert-success flex items-start gap-2.5 rounded-lg border border-lightSuccessBorder bg-lightSuccessSoft px-3.5 py-3 text-sm leading-5 text-lightSuccess dark:border-darkSuccessBorder dark:bg-darkSuccessSoft dark:text-darkSuccess" role="status">
+                  <div v-else class="af-alert-success flex items-start gap-2.5 rounded-lg border border-success-border bg-success-soft px-3.5 py-3 text-sm leading-5 text-success" role="status">
                     <IconMailCheck class="w-5 h-5 shrink-0" aria-hidden="true" />
                     {{$t('Please check your email at')}} {{ sentToEmail }} {{$t('to confirm your email address.')}}
                   </div> 
-                  <p class="af-signup-login-link text-sm text-right -mt-1 text-lightLoginViewSubTextColor dark:text-darkLoginViewSubTextColor">
+                  <p class="af-signup-login-link text-sm text-right -mt-1 text-text-muted">
                       {{$t('Already have an account?')}} <Link :to="`/login${route.query.next ? `?next=${encodeURIComponent(route.query.next)}` : ''}`">{{ $t('login here') }}</Link>
                   </p>
             </DialogPanel>
@@ -110,7 +89,7 @@
 import { onMounted, ref, computed, Ref, onBeforeMount, nextTick } from 'vue';
 import { useCoreStore } from '@/stores/core';
 import { useUserStore } from '@/stores/user';
-import { callAdminForthApi, loadFile, applyRegexValidation } from '@/utils';
+import { callAdminForthApi, applyRegexValidation } from '@/utils';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { IconMailCheck } from '@iconify-prerendered/vue-lucide';
 import { Button, DialogPanel, Input, Link } from '@/afcl';
@@ -183,10 +162,6 @@ const validationError = computed(() => {
 
 const error: Ref<string | null> = ref(null);
 
-
-const backgroundPosition = computed(() => {
-  return coreStore.config?.loginBackgroundPosition || '1/2';
-});
 
 
 const passwordConstraints: Ref<{
