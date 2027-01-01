@@ -288,6 +288,7 @@ const signupAfterEmailConfirmation = async () => {
     validationRunning.value = true;
     return;
   }
+  inProgress.value = true;
   const resp = await callAdminForthApi({
       path: `/plugin/${route.meta.pluginInstanceId}/complete-verified-signup`,
       method: 'POST',
@@ -296,6 +297,7 @@ const signupAfterEmailConfirmation = async () => {
         password: password.value,
       }
     });
+  inProgress.value = false;
     if (resp.error) {
       adminforth.alert({
         message: t(`Error fetching data: {error}`, { error: resp.error }),
@@ -304,7 +306,9 @@ const signupAfterEmailConfirmation = async () => {
     } else if (resp.redirectTo) {
       router.push(resp.redirectTo);
     } else {
+      inProgress.value = true;
       await user.finishLogin();
+      inProgress.value = false;
     }
 }
 </script>

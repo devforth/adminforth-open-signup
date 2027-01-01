@@ -112,7 +112,9 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
     }
     for (const origin of originList) {
       try {
-        new URL(origin);
+        if (new URL(origin).origin === 'null') {
+          console.error(`OpenSignup: expectedOrigin "${origin}" is ignored, it has to start with http:// or https://`);
+        }
       } catch {
         throw new Error(`EmailPasswordReset: expectedOrigin "${origin}" is not a valid absolute URL/origin.`);
       }
@@ -122,7 +124,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
   getAllowedOrigins(): string[] {
     const rawOrigins = this.options.expectedOrigin;
     const originList = Array.isArray(rawOrigins) ? rawOrigins : [rawOrigins];
-    return originList.map(o => new URL(o).origin);
+    return originList.map(o => new URL(o).origin).filter(o => o !== 'null');
   }
 
   normalizeUsername(email: string): string {
@@ -278,6 +280,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
             return { error: 'Invalid reset url', ok: false };
           }
           parsedUrl.hash = '';
+          parsedUrl.search = '';
           resetLink = parsedUrl.toString();
         } catch {
           return { error: 'Invalid reset url', ok: false };
@@ -291,6 +294,9 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
               return { error: await tr(message, 'opensignup'), ok: false };
             }
           }
+        }
+        if (this.options.confirmEmails && /[\s,;<>()"]|@.*@/.test(String(normalizedEmail).trim())) {
+          return { error: await tr('Invalid email address', 'opensignup'), ok: false };
         }
         // validate password
         if (!this.options.confirmEmails) {
@@ -318,7 +324,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         // first check again if email already exists
         const existingUser = await this.adminforth.resource(this.authResource.resourceId).get(Filters.EQ(this.emailField.name, normalizedEmail));
         // the email lookup may collate a lookalike spelling to another row, which this signup must not reuse
-        if (existingUser && String(existingUser[this.emailField.name]).trim().toLowerCase() !== normalizedEmail.trim().toLowerCase()) {
+        if (existingUser && String(existingUser[this.emailField.name]).trim().toLowerCase() !== String(normalizedEmail).trim().toLowerCase()) {
           return { error: await tr(`Email already exists`, 'opensignup'), ok: false };
         }
         if ((!this.options.confirmEmails && existingUser) || (this.options.confirmEmails && existingUser?.[this.emailConfirmedField.name])) {
@@ -384,6 +390,7 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
         // send confirmation email
 
         const brandName = this.adminforth.config.customization.brandName;
+        const brandNameHtml = String(brandName).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
         const verifyToken = this.adminforth.auth.issueJWT({ email: normalizedEmail, issuer: brandName }, 'tempVerifyEmailToken', '2h');
         process.env.HEAVY_DEBUG && console.log('🐛Sending reset tok to', verifyToken);
@@ -406,13 +413,13 @@ export default class OpenSignupPlugin extends AdminForthPlugin {
 
         const emailData = {
           greeting: await tr('Dear user,', 'opensignup'),
-          welcome: await tr('Welcome to {brandName}!', 'opensignup', { brandName }),
+          welcome: await tr('Welcome to {brandName}!', 'opensignup', { brandName: brandNameHtml }),
           instruction: await tr('To confirm your email, click the link below:', 'opensignup'),
           linkText: await tr('Confirm email', 'opensignup'),
           disclaimer: await tr('If you didn\'t request this, please ignore this email.', 'opensignup'),
           validity: await tr('Link is valid for 2 hours.', 'opensignup'),
           thanks: await tr('Thanks,', 'opensignup'),
-          team: await tr('The {brandName} Team', 'opensignup', { brandName }),
+          team: await tr('The {brandName} Team', 'opensignup', { brandName: brandNameHtml }),
         };
           
         const emailHtml = `
